@@ -16,6 +16,10 @@
       "star-history"
     ]
   },
+  "license": {
+    "spdx_id": "PolyForm-Noncommercial-1.0.0",
+    "path": "LICENSE"
+  },
   "release": {
     "tag_prefix": "v",
     "draft": true,
