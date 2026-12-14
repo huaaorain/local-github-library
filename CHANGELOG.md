@@ -2,6 +2,20 @@
 
 All notable changes to Local Github Library will be documented in this file.
 
+## [0.4.2] - 2026-12-14
+
+### Fixed
+
+- Fall back to anonymous GitHub API requests when a saved sign-in token expires,
+  so public repository searches can continue.
+- Clear an expired secure-store or legacy token and show that public search
+  remains available while private repository access requires signing in again.
+
+### Changed
+
+- Attach GitHub authorization per request and retry an unauthorized request once
+  after switching away from the expired credential.
+
 ## [0.4.1] - 2026-11-27
 
 ### Added

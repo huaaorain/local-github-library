@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-ff7a45?style=flat-square" alt="Version 0.4.1">
+  <img src="https://img.shields.io/badge/version-0.4.2-ff7a45?style=flat-square" alt="Version 0.4.2">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-111816?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
   <img src="https://img.shields.io/badge/runtime-.NET%2010-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/data-local--first-c5f36b?style=flat-square" alt="Local-first">
@@ -45,6 +45,8 @@
 > **Best for** people who need to discover repositories across topics, follow Star movement, and organize them into a durable local library.
 > **It does not replace** a Git client, code editor, or the GitHub website itself.
 
+<a id="problems"></a>
+
 ## 💡 Why it exists
 
 GitHub is good at finding one repository, but it is not designed to answer questions across topics and time:
@@ -55,6 +57,12 @@ GitHub is good at finding one repository, but it is not designed to answer quest
 - How can search results, favorites, and Star snapshots stay on your own computer?
 
 **Local GitHub Library** brings those tasks into a database-free Windows desktop tool without requiring a cloud account. GitHub sign-in is optional, and business data remains in readable TXT, JSON, JSONL, and ZIP files that are easy to inspect, back up, and move.
+
+## ✅ Verified benefits
+
+- ✅ If a GitHub token expires, the app switches to anonymous requests so public repository searches can continue.
+- ✅ Search history, favorites, Star snapshots, reports, and notes stay in local files.
+- ✅ Core search, favorites, and rankings work without GitHub sign-in or the local LLM.
 
 <a id="features"></a>
 
@@ -77,7 +85,7 @@ GitHub is good at finding one repository, but it is not designed to answer quest
       <td>Find the domain through GitHub Topics first, supplement with repository names and descriptions, and filter unrelated matches. When exact results are sparse, correct one or two mistyped English characters. Click Repository to sort by match relevance or Star to sort strictly by numeric Stars, then generate a readable TXT report.</td>
     </tr>
     <tr>
-      <td><strong>GitHub&#8239;sign-in</strong></td>
+      <td><strong>*GitHub&#8239;sign-in</strong></td>
       <td>Verify a GitHub account with a Fine-grained Personal Access Token, search private repositories the account can access, and view account and sign-out status. The token is encrypted with Windows DPAPI and excluded from reports and configuration exports.</td>
     </tr>
     <tr>
@@ -97,8 +105,12 @@ GitHub is good at finding one repository, but it is not designed to answer quest
       <td>Organize notes in a folder tree and edit Markdown with inline images, bold text, and six text colors. Supports Ctrl+S, periodic auto-save, image copying, zoom, context actions, and drag ordering. Each note becomes a same-named Markdown file plus an images directory. Encrypted notes store both Markdown and images as ciphertext that can only be opened with the note password.</td>
     </tr>
     <tr>
-      <td><strong>Insights</strong></td>
-      <td>Extract project summaries from README files. An optional local LLM can create Chinese summaries and translations without a hosted inference API.</td>
+      <td><strong>Project&#8239;overview</strong></td>
+      <td>Extract an overview from the README to explain the project in repository details.</td>
+    </tr>
+    <tr>
+      <td><strong>*Local LLM</strong></td>
+      <td>Import an optional model to generate Chinese summaries and translations locally.</td>
     </tr>
     <tr>
       <td><strong>Local&#8239;data</strong></td>
@@ -113,6 +125,8 @@ GitHub is good at finding one repository, but it is not designed to answer quest
 
 <sub>\* Optional; core search, favorites, rankings, and reports continue to work without GitHub sign-in or the local LLM.</sub>
 
+<a id="workflow"></a>
+
 ## 🧩 Workflow
 
 ![Local GitHub Library workflow diagram](docs/assets/workflow.svg)
@@ -121,6 +135,7 @@ _This is a workflow diagram based on the current source and public feature docum
 
 GitHub APIs and public daily rankings supply discovery data. The workspace turns that data into search results, growth trends, favorites, and summaries, then organizes research in folder-based Markdown notes. Network access powers discovery; local notes, snapshots, and reports preserve long-term context.
 
+<a id="preview"></a>
 <a id="screenshots"></a>
 
 ## 🖼️ Screenshots
@@ -141,8 +156,9 @@ _Screenshots use non-sensitive demo data. The notes workspace shows the folder t
 
 | Package | Size | Best for |
 | --- | ---: | --- |
-| [Standard Windows x64](https://github.com/huaaorain/local-github-library/releases/download/v0.4.1/LocalGithubLibrary-0.4.1-win-x64.zip) | About 84 MB | Local notes, folder ordering, GitHub sign-in, and local reports |
-| [LLM model (optional)](docs/models/README.md) | About 1.04 GB | Downloaded separately; application upgrades reuse it |
+| [LocalGithubLibrary-0.4.2-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/LocalGithubLibrary-0.4.2-win-x64.zip) | About 84 MB | First install or full update; includes the app, runtime libraries, and license. Extract the complete archive. |
+| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/GitHubTopicReports.exe) | About 82 MB | Replace only the app when the matching `runtimes` directory is already present. |
+| [Qwen2.5-1.5B-Instruct-Q4_K_M.ghllm (optional)](docs/models/README.md) | 1.04 GB | Optional local translation and summaries; downloaded separately and reused across app upgrades. |
 
 ### 2. Extract and run
 
@@ -151,9 +167,15 @@ Extract the complete archive into a normal directory where you have write access
 > [!IMPORTANT]
 > Keep the `runtimes` directory beside the executable. Do not move or copy only the EXE.
 
+### 3. Find your first project
+
+Open the **查找** tab, enter `unity` in **搜索主题**, choose the result count, and click **开始查找**. Once the query finishes, the table shows repository names and Star counts. Select a row to view repository details.
+
+The left **查询记录** panel keeps the query, and a TXT report is saved under `GitHubReports/Reports/` beside the application.
+
 <a id="github-login"></a>
 
-### 3. \* Sign in to GitHub and search private repositories
+## 🔑 \* Sign in to GitHub and search private repositories
 
 Anonymous GitHub API access can still search public repositories. To raise request limits or search private repositories, open the header gear `⚙`, go to **GitHub Account → Login**, paste a Personal Access Token, and select **Verify and sign in**.
 
@@ -176,11 +198,13 @@ If a Fine-grained Token cannot cover a required organization, a [Classic Token](
 
 The token is used only for GitHub API requests and is encrypted with Windows DPAPI for the current Windows user. Never place it in reports, issues, or screenshots.
 
+<a id="local-llm"></a>
+
 ## 🧠 \* Local LLM
 
 `v0.2.0` adds an optional `.ghllm` extension package. After installation, repository details can stream Chinese translations and summaries. Without the package, search, rankings, favorites, and README summaries remain available.
 
-Starting with the next application version, models are published as a separate GitHub Pre-release. Download them from the [LLM model library](docs/models/README.md); application upgrades do not require downloading the model again.
+Models are published as a separate GitHub Pre-release. Download them from the [LLM model library](docs/models/README.md). Application upgrades can reuse an imported model.
 
 <details>
 <summary><strong>Model requirements and prompt behavior</strong></summary>
@@ -204,6 +228,8 @@ Model packages and prompts are managed separately. Prompts can be imported, edit
 See the [LLM model library](docs/models/README.md) to download a model and [docs/LLM_PACKAGE.md](docs/LLM_PACKAGE.md) for package validation and build details. Open **导入 LLM** from the header gear to import models and prompts.
 
 </details>
+
+<a id="privacy"></a>
 
 ## 🛡️ Data and privacy
 
@@ -241,6 +267,7 @@ GitHubReports/
 - Imports create a backup and validate format, size, and path safety.
 - Reports, favorites, and Star snapshots are not uploaded to third-party analytics or inference services.
 
+<a id="all-releases"></a>
 <a id="releases"></a>
 
 ## 📦 All releases
@@ -443,6 +470,8 @@ Release notes: [Open](https://github.com/huaaorain/local-github-library/releases
 </details>
 <!-- release-catalog:end -->
 
+<a id="requirements"></a>
+
 ## 🖥️ Requirements
 
 - Windows 10 or Windows 11, 64-bit
@@ -451,6 +480,8 @@ Release notes: [Open](https://github.com/huaaorain/local-github-library/releases
 - Network access for search, README retrieval, and current rankings
 - Favorite browsing and downloaded ranking caches work offline
 - Note editing, image management, encrypted notes, and saved-note browsing work offline
+
+<a id="limitations"></a>
 
 ## ⚠️ Known limitations
 
@@ -462,6 +493,8 @@ Release notes: [Open](https://github.com/huaaorain/local-github-library/releases
 - Encryption protects note text and image contents; titles, folder names, and file counts may still be visible from local paths. Forgotten passwords cannot be recovered.
 - Notes from 0.3.x migrate automatically. A previously encrypted note needs to be unlocked and saved before its placeholder folder can be renamed to the real note title.
 - This project uses PolyForm Noncommercial 1.0.0, permits noncommercial use only, and is not an OSI open-source license. Commercial use requires separate authorization.
+
+<a id="build"></a>
 
 ## 🔧 Build from source
 
@@ -484,6 +517,8 @@ The publish script creates a single-file application and copies the LLamaSharp C
 
 </details>
 
+<a id="contributing"></a>
+
 ## 🤝 Contributing
 
 Issues and pull requests are welcome. Before submitting:
@@ -492,8 +527,11 @@ Issues and pull requests are welcome. Before submitting:
 - Complete a Release build.
 - Increment `formatVersion` when changing the configuration format.
 
+<a id="changelog"></a>
+
 ## 📝 Release history
 
+- [0.4.2 — public repository search recovers after token expiry](docs/releases/v0.4.2.en.md)
 - [0.4.1: custom global restore hotkey, saved table widths, and startup isolation](docs/releases/v0.4.1.en.md)
 - [0.4.0: folder-based notes, rich editing, encrypted images, and safe writes](docs/releases/v0.4.0.en.md)
 - [0.3.1: favorite folder drag ordering and restart layout restoration](docs/releases/v0.3.1.en.md)
@@ -509,6 +547,8 @@ Issues and pull requests are welcome. Before submitting:
 - [0.1.0: first public release](docs/releases/v0.1.0.md)
 - Full history: [CHANGELOG.md](CHANGELOG.md)
 
+<a id="credits"></a>
+
 ## 🙏 Acknowledgements
 
 - [GitHub REST API](https://docs.github.com/rest)
@@ -517,6 +557,20 @@ Issues and pull requests are welcome. Before submitting:
 - [LLamaSharp](https://github.com/SciSharp/LLamaSharp) and [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - Qwen2.5 model (Apache-2.0)
 
+<a id="license"></a>
+
 ## 📄 License
 
 This project uses PolyForm Noncommercial 1.0.0, permits noncommercial use only, and is not an OSI open-source license. Commercial use requires separate authorization. See [LICENSE](LICENSE) for the complete terms.
+
+<a id="star-history"></a>
+
+## 📈 Star History
+
+<a href="https://www.star-history.com/#huaaorain/local-github-library">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date">
+    <img alt="Local GitHub Library Star History Chart" src="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date">
+  </picture>
+</a>

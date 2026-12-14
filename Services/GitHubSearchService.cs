@@ -20,8 +20,10 @@ public sealed class GitHubSearchService : IDisposable
     private readonly ConcurrentDictionary<string, string> _summaryCache =
         new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _accessibleRepositoriesLock = new(1, 1);
+    private readonly object _tokenStateLock = new();
     private List<RepositoryRecord>? _accessibleRepositories;
     private DateTimeOffset _accessibleRepositoriesLoadedAt;
+    private string? _activeToken;
     private GitHubTokenSource _tokenSource;
 
     public GitHubSearchService()
@@ -54,12 +56,7 @@ public sealed class GitHubSearchService : IDisposable
         _httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
 
         _credentialStore = new GitHubCredentialStore(libraryRoot);
-        var token = LoadToken();
-        if (!string.IsNullOrWhiteSpace(token))
-        {
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-        }
+        _activeToken = LoadToken();
 
         _searchVocabulary = new SearchVocabulary(
             Path.Combine(
@@ -69,8 +66,8 @@ public sealed class GitHubSearchService : IDisposable
                 "search-vocabulary.txt"));
     }
 
-    public bool HasToken =>
-        _httpClient.DefaultRequestHeaders.Authorization is not null;
+    public bool HasToken => !string.IsNullOrWhiteSpace(GetActiveToken());
+    public bool LastTokenExpired { get; private set; }
     public SearchQueryCorrection? LastQueryCorrection { get; private set; }
     public string? CurrentLogin { get; private set; }
 
@@ -84,88 +81,89 @@ public sealed class GitHubSearchService : IDisposable
             throw new InvalidOperationException("请输入有效的 GitHub Personal Access Token。");
         }
 
-        var previousAuthorization = _httpClient.DefaultRequestHeaders.Authorization;
-        _httpClient.DefaultRequestHeaders.Authorization = null;
-        string login;
-        try
-        {
-            login = await ReadCurrentLoginAsync(token, cancellationToken);
-        }
-        catch
-        {
-            _httpClient.DefaultRequestHeaders.Authorization = previousAuthorization;
-            throw;
-        }
-
-        try
+        var login = await ReadCurrentLoginAsync(token, cancellationToken);
+        lock (_tokenStateLock)
         {
             _credentialStore.SaveToken(token);
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-        }
-        catch
-        {
-            _httpClient.DefaultRequestHeaders.Authorization = previousAuthorization;
-            throw;
+            _activeToken = token;
+            _tokenSource = GitHubTokenSource.SecureStore;
+            _accessibleRepositories = null;
+            LastTokenExpired = false;
+            CurrentLogin = login;
         }
 
-        _tokenSource = GitHubTokenSource.SecureStore;
-        _accessibleRepositories = null;
-        CurrentLogin = login;
         return login;
     }
 
     public async Task<string?> GetCurrentLoginAsync(
         CancellationToken cancellationToken = default)
     {
-        if (!HasToken)
+        var token = GetActiveToken();
+        if (string.IsNullOrWhiteSpace(token))
         {
-            CurrentLogin = null;
+            lock (_tokenStateLock)
+            {
+                CurrentLogin = null;
+            }
+
             return null;
         }
 
-        CurrentLogin = await ReadCurrentLoginAsync(null, cancellationToken);
-        return CurrentLogin;
+        try
+        {
+            var login = await ReadCurrentLoginAsync(token, cancellationToken);
+            lock (_tokenStateLock)
+            {
+                if (string.Equals(_activeToken, token, StringComparison.Ordinal))
+                {
+                    CurrentLogin = login;
+                }
+
+                return CurrentLogin;
+            }
+        }
+        catch (GitHubApiException exception) when (
+            exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            DeactivateExpiredToken(token);
+            return null;
+        }
     }
 
     public string SignOut()
     {
-        var environmentToken = _tokenSource == GitHubTokenSource.Environment;
-        _credentialStore.DeleteToken();
-        if (_tokenSource == GitHubTokenSource.LegacyFile)
+        lock (_tokenStateLock)
         {
-            var tokenPath = Path.Combine(AppContext.BaseDirectory, "github-token.txt");
-            if (File.Exists(tokenPath))
+            var environmentToken = _tokenSource == GitHubTokenSource.Environment;
+            _credentialStore.DeleteToken();
+            if (_tokenSource == GitHubTokenSource.LegacyFile)
             {
-                File.Delete(tokenPath);
+                var tokenPath = Path.Combine(AppContext.BaseDirectory, "github-token.txt");
+                if (File.Exists(tokenPath))
+                {
+                    File.Delete(tokenPath);
+                }
             }
-        }
 
-        _httpClient.DefaultRequestHeaders.Authorization = null;
-        _tokenSource = GitHubTokenSource.None;
-        _accessibleRepositories = null;
-        CurrentLogin = null;
-        return environmentToken
-            ? "已退出当前会话；GITHUB_TOKEN 环境变量仍已配置，重启后会再次生效。"
-            : "已退出 GitHub 登录。";
+            _activeToken = null;
+            _tokenSource = GitHubTokenSource.None;
+            _accessibleRepositories = null;
+            LastTokenExpired = false;
+            CurrentLogin = null;
+            return environmentToken
+                ? "已退出当前会话；GITHUB_TOKEN 环境变量仍已配置，重启后会再次生效。"
+                : "已退出 GitHub 登录。";
+        }
     }
 
     private async Task<string> ReadCurrentLoginAsync(
         string? replacementToken,
         CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(
+        using var response = await SendRequestWithTokenAsync(
             HttpMethod.Get,
-            "https://api.github.com/user");
-        if (replacementToken is not null)
-        {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", replacementToken);
-        }
-
-        using var response = await _httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
+            "https://api.github.com/user",
+            replacementToken,
             cancellationToken);
         if (!response.IsSuccessStatusCode)
         {
@@ -212,14 +210,16 @@ public sealed class GitHubSearchService : IDisposable
 
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Accept.Clear();
-            request.Headers.Accept.Add(
-                new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
-            using var response = await _httpClient.SendAsync(
-                request,
-                HttpCompletionOption.ResponseHeadersRead,
-                cancellationToken);
+            using var response = await SendGitHubRequestAsync(
+                url,
+                cancellationToken,
+                request =>
+                {
+                    request.Headers.Accept.Clear();
+                    request.Headers.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue(
+                            "application/vnd.github.raw+json"));
+                });
             if (!response.IsSuccessStatusCode)
             {
                 _summaryCache[cacheKey] = fallback;
@@ -442,14 +442,10 @@ public sealed class GitHubSearchService : IDisposable
                 (sortByStars ? "&sort=stars&order=desc" : "") +
                 $"&per_page={pageSize}&page={page}";
 
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
             HttpResponseMessage response;
             try
             {
-                response = await _httpClient.SendAsync(
-                    request,
-                    HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                response = await SendGitHubRequestAsync(url, cancellationToken);
             }
             catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
             {
@@ -490,19 +486,23 @@ public sealed class GitHubSearchService : IDisposable
     private async Task<List<RepositoryRecord>> GetAccessibleRepositoriesAsync(
         CancellationToken cancellationToken)
     {
-        if (_accessibleRepositories is not null &&
-            DateTimeOffset.UtcNow - _accessibleRepositoriesLoadedAt < TimeSpan.FromMinutes(5))
-        {
-            return _accessibleRepositories;
-        }
-
         await _accessibleRepositoriesLock.WaitAsync(cancellationToken);
+        string? batchToken = null;
         try
         {
-            if (_accessibleRepositories is not null &&
-                DateTimeOffset.UtcNow - _accessibleRepositoriesLoadedAt < TimeSpan.FromMinutes(5))
+            lock (_tokenStateLock)
             {
-                return _accessibleRepositories;
+                batchToken = _activeToken;
+                if (string.IsNullOrWhiteSpace(batchToken))
+                {
+                    return [];
+                }
+
+                if (_accessibleRepositories is not null &&
+                    DateTimeOffset.UtcNow - _accessibleRepositoriesLoadedAt < TimeSpan.FromMinutes(5))
+                {
+                    return _accessibleRepositories;
+                }
             }
 
             var repositories = new List<RepositoryRecord>();
@@ -516,10 +516,12 @@ public sealed class GitHubSearchService : IDisposable
                     "&affiliation=owner,collaborator,organization_member" +
                     "&sort=updated&direction=desc" +
                     $"&per_page=100&page={page}";
-                using var response = await _httpClient.GetAsync(
-                    url,
-                    HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                using var response = await SendGitHubRequestAsync(url, cancellationToken);
+                if (!string.Equals(batchToken, GetActiveToken(), StringComparison.Ordinal))
+                {
+                    return [];
+                }
+
                 if (!response.IsSuccessStatusCode)
                 {
                     break;
@@ -540,9 +542,17 @@ public sealed class GitHubSearchService : IDisposable
                 }
             }
 
-            _accessibleRepositories = repositories;
-            _accessibleRepositoriesLoadedAt = DateTimeOffset.UtcNow;
-            return repositories;
+            lock (_tokenStateLock)
+            {
+                if (!string.Equals(batchToken, _activeToken, StringComparison.Ordinal))
+                {
+                    return [];
+                }
+
+                _accessibleRepositories = repositories;
+                _accessibleRepositoriesLoadedAt = DateTimeOffset.UtcNow;
+                return repositories;
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -550,13 +560,137 @@ public sealed class GitHubSearchService : IDisposable
         }
         catch
         {
-            _accessibleRepositories = [];
-            _accessibleRepositoriesLoadedAt = DateTimeOffset.UtcNow;
+            lock (_tokenStateLock)
+            {
+                if (string.Equals(batchToken, _activeToken, StringComparison.Ordinal))
+                {
+                    _accessibleRepositories = [];
+                    _accessibleRepositoriesLoadedAt = DateTimeOffset.UtcNow;
+                }
+            }
+
             return [];
         }
         finally
         {
             _accessibleRepositoriesLock.Release();
+        }
+    }
+
+    private async Task<HttpResponseMessage> SendGitHubRequestAsync(
+        string url,
+        CancellationToken cancellationToken,
+        Action<HttpRequestMessage>? configureRequest = null)
+    {
+        var attemptedToken = GetActiveToken();
+        var response = await SendRequestWithTokenAsync(
+            HttpMethod.Get,
+            url,
+            attemptedToken,
+            cancellationToken,
+            configureRequest);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized &&
+            !string.IsNullOrWhiteSpace(attemptedToken))
+        {
+            response.Dispose();
+            DeactivateExpiredToken(attemptedToken);
+            var retryToken = GetActiveToken();
+            if (string.Equals(retryToken, attemptedToken, StringComparison.Ordinal))
+            {
+                retryToken = null;
+            }
+
+            return await SendRequestWithTokenAsync(
+                HttpMethod.Get,
+                url,
+                retryToken,
+                cancellationToken,
+                configureRequest);
+        }
+
+        var activeToken = GetActiveToken();
+        if (!string.IsNullOrWhiteSpace(attemptedToken) &&
+            !string.Equals(attemptedToken, activeToken, StringComparison.Ordinal))
+        {
+            response.Dispose();
+            return await SendRequestWithTokenAsync(
+                HttpMethod.Get,
+                url,
+                activeToken,
+                cancellationToken,
+                configureRequest);
+        }
+
+        return response;
+    }
+
+    private async Task<HttpResponseMessage> SendRequestWithTokenAsync(
+        HttpMethod method,
+        string url,
+        string? token,
+        CancellationToken cancellationToken,
+        Action<HttpRequestMessage>? configureRequest = null)
+    {
+        using var request = new HttpRequestMessage(method, url);
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        configureRequest?.Invoke(request);
+        return await _httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+    }
+
+    private string? GetActiveToken()
+    {
+        lock (_tokenStateLock)
+        {
+            return _activeToken;
+        }
+    }
+
+    private void DeactivateExpiredToken(string token)
+    {
+        lock (_tokenStateLock)
+        {
+            if (!string.Equals(_activeToken, token, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var source = _tokenSource;
+            _activeToken = null;
+            _tokenSource = GitHubTokenSource.None;
+            _accessibleRepositories = null;
+            LastTokenExpired = true;
+            CurrentLogin = null;
+
+            try
+            {
+                if (source == GitHubTokenSource.SecureStore)
+                {
+                    _credentialStore.DeleteToken();
+                }
+                else if (source == GitHubTokenSource.LegacyFile)
+                {
+                    var tokenPath = Path.Combine(
+                        AppContext.BaseDirectory,
+                        "github-token.txt");
+                    if (File.Exists(tokenPath))
+                    {
+                        File.Delete(tokenPath);
+                    }
+                }
+            }
+            catch
+            {
+                // A failed credential cleanup must not prevent anonymous search.
+            }
         }
     }
 
@@ -606,7 +740,7 @@ public sealed class GitHubSearchService : IDisposable
         return statusCode switch
         {
             HttpStatusCode.Unauthorized =>
-                "GitHub 登录已失效，请在软件设置中重新登录。",
+                "GitHub 拒绝了此请求（401）。公开仓库仍可匿名搜索；如需访问私有仓库，请检查软件设置中的 GitHub 登录。",
             HttpStatusCode.Forbidden or (HttpStatusCode)429 =>
                 "GitHub 登录账号没有访问权限，或 API 请求频率已用完。请稍后重试。",
             _ =>

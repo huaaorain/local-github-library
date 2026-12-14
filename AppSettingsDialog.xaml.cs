@@ -50,13 +50,29 @@ public partial class AppSettingsDialog : Window
         try
         {
             var login = await _gitHub.GetCurrentLoginAsync();
-            ShowSignedInState(login);
+            if (_gitHub.HasToken)
+            {
+                ShowSignedInState(login);
+            }
+            else if (_gitHub.LastTokenExpired)
+            {
+                ShowSignedOutState();
+                GitHubAccountStatusText.Text = "登录已失效";
+                GitHubAccountHintText.Text =
+                    "已自动切换为匿名模式，仍可搜索公开仓库。需要搜索私有仓库时再重新登录。";
+            }
+            else
+            {
+                ShowSignedOutState();
+            }
         }
         catch (GitHubApiException exception) when (
             exception.StatusCode == HttpStatusCode.Unauthorized)
         {
+            ShowSignedOutState();
             GitHubAccountStatusText.Text = "登录已失效";
-            GitHubAccountHintText.Text = "请重新登录 GitHub 后继续搜索私有仓库。";
+            GitHubAccountHintText.Text =
+                "公开仓库仍可匿名搜索。需要搜索私有仓库时再重新登录。";
         }
         catch (Exception exception)
         {

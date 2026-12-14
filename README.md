@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-ff7a45?style=flat-square" alt="Version 0.4.1">
+  <img src="https://img.shields.io/badge/version-0.4.2-ff7a45?style=flat-square" alt="Version 0.4.2">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-111816?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
   <img src="https://img.shields.io/badge/runtime-.NET%2010-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/data-local--first-c5f36b?style=flat-square" alt="Local-first">
@@ -45,6 +45,8 @@
 > **适合**需要跨主题发现项目、观察 Star 变化并长期整理仓库的人。
 > **不替代** Git 客户端、代码编辑器或 GitHub 网页本身。
 
+<a id="problems"></a>
+
 ## 💡 解决的问题
 
 GitHub 适合找到一个仓库，却不擅长回答跨主题、跨时间的问题：
@@ -55,6 +57,12 @@ GitHub 适合找到一个仓库，却不擅长回答跨主题、跨时间的问�
 - 如何把搜索结果、收藏和 Star 快照长期保存在自己的电脑上？
 
 **Local GitHub Library** 把这些任务放进一个无需数据库、无需强制云端账户的 Windows 桌面工具中。GitHub 登录是可选项；业务数据继续使用 TXT、JSON、JSONL 和 ZIP 等普通文件，便于查看、备份和迁移。
+
+## ✅ 已验证的优势
+
+- ✅ GitHub Token 失效后会自动切换为匿名请求，仍可继续搜索公开仓库。
+- ✅ 搜索记录、收藏、Star 快照、报告和笔记保存在本地文件中。
+- ✅ 未登录 GitHub 或未安装本地 LLM 时，核心搜索、收藏和榜单仍可使用。
 
 <a id="features"></a>
 
@@ -77,7 +85,7 @@ GitHub 适合找到一个仓库，却不擅长回答跨主题、跨时间的问�
       <td>优先通过 GitHub Topics 定位领域，再用名称与描述补足候选并过滤无关匹配；精确结果不足时可纠正 1–2 个字符的英文拼写错误。点击“仓库”按匹配度排序，点击“Star”严格按数值排序，并可生成 TXT 报告。</td>
     </tr>
     <tr>
-      <td><strong>GitHub&#8239;登录</strong></td>
+      <td><strong>*GitHub&#8239;登录</strong></td>
       <td>使用 Fine-grained Personal Access Token 验证 GitHub 账号；登录后可搜索有权限访问的私有仓库，并显示账号状态和退出入口。Token 使用 Windows DPAPI 加密，不会进入报告或配置导出包。</td>
     </tr>
     <tr>
@@ -97,8 +105,12 @@ GitHub 适合找到一个仓库，却不擅长回答跨主题、跨时间的问�
       <td>使用目录树组织笔记，在 Markdown 正文中插入图片、加粗文字和设置颜色；支持 Ctrl+S、定时自动保存、图片复制、缩放、右键操作和拖动排序。每条笔记保存为同名 Markdown 文件与独立 images 目录；加密笔记的正文和图片都以密文保存，必须输入密码才能查看。</td>
     </tr>
     <tr>
-      <td><strong>项&#8239;目&#8239;理&#8239;解</strong></td>
-      <td>从 README 提取项目概述；可选本地 LLM 生成中文摘要与翻译，无需云端推理服务。</td>
+      <td><strong>项&#8239;目&#8239;概&#8239;述</strong></td>
+      <td>从 README 提取项目概述，在仓库详情中了解项目功能。</td>
+    </tr>
+    <tr>
+      <td><strong>*本地 LLM</strong></td>
+      <td>导入可选模型后，在本机生成中文摘要与翻译。</td>
     </tr>
     <tr>
       <td><strong>数&#8239;据&#8239;迁&#8239;移</strong></td>
@@ -113,6 +125,8 @@ GitHub 适合找到一个仓库，却不擅长回答跨主题、跨时间的问�
 
 <sub>\* 可选功能，不登录 GitHub 或不安装本地 LLM 不影响核心搜索、收藏、榜单和报告。</sub>
 
+<a id="workflow"></a>
+
 ## 🧩 功能流程
 
 ![Local GitHub Library 功能流程示意](docs/assets/workflow.svg)
@@ -121,6 +135,7 @@ _上图是依据当前源码与公开功能说明绘制的流程示意，不是�
 
 从 GitHub API 与公开日榜获取数据，在工作台中形成搜索、趋势、收藏和摘要，再把研究记录整理为按目录层级保存的本地 Markdown 笔记。网络数据用于发现，本地笔记、快照与报告负责持续跟踪。
 
+<a id="preview"></a>
 <a id="screenshots"></a>
 
 ## 🖼️ 界面预览
@@ -141,8 +156,9 @@ _截图使用非敏感演示数据。笔记页展示目录树、富文本工具�
 
 | 发布包 | 大小 | 适用场景 |
 | --- | ---: | --- |
-| [标准版 Windows x64](https://github.com/huaaorain/local-github-library/releases/download/v0.4.1/LocalGithubLibrary-0.4.1-win-x64.zip) | 约 84 MB | 本地笔记、目录排序、GitHub 登录与本地报告 |
-| [LLM 模型（可选）](docs/models/README.md) | 约 1.04 GB | 独立下载，升级程序时无需重复下载 |
+| [LocalGithubLibrary-0.4.2-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/LocalGithubLibrary-0.4.2-win-x64.zip) | 约 84 MB | 首次安装或完整更新；包含程序、运行库和许可证，需完整解压 |
+| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/GitHubTopicReports.exe) | 约 82 MB | 已有同级 `runtimes` 目录时，只替换主程序 |
+| [Qwen2.5-1.5B-Instruct-Q4_K_M.ghllm（可选）](docs/models/README.md) | 1.04 GB | 可选本地翻译与总结；单独下载，程序升级时无需重下 |
 
 ### 2. 解压并运行
 
@@ -151,9 +167,15 @@ _截图使用非敏感演示数据。笔记页展示目录树、富文本工具�
 > [!IMPORTANT]
 > 请保留 EXE 同级的 `runtimes` 目录。不要只移动或复制 EXE 文件。
 
+### 3. 查找第一个项目
+
+进入“查找”页，在“搜索主题”中输入 `unity`，选择返回数量并点击“开始查找”。查询完成后，结果表会显示仓库名称和 Star 数量，点击一行即可查看仓库详情。
+
+左侧“查询记录”会保留这次查询，TXT 报告保存在程序旁的 `GitHubReports/Reports/` 中。
+
 <a id="github-login"></a>
 
-### 3. \* 登录 GitHub 并搜索私有仓库
+## 🔑 \* 登录 GitHub 并搜索私有仓库
 
 匿名 GitHub API 仍可搜索公开仓库。需要提高请求额度或搜索私有仓库时，打开右上角齿轮 `⚙`，进入 **GitHub 账号 → 登录**，粘贴 Personal Access Token 后点击“验证并登录”。
 
@@ -176,11 +198,13 @@ _截图使用非敏感演示数据。笔记页展示目录树、富文本工具�
 
 Token 只通过 GitHub API 使用，并使用 Windows DPAPI 加密保存在当前 Windows 用户下。请勿把 Token 写入报告、Issue 或截图。
 
+<a id="local-llm"></a>
+
 ## 🧠 \* 本地 LLM
 
 `v0.2.0` 引入可选 `.ghllm` 扩展包。安装后，仓库详情可以流式生成中文翻译和中文总结；未安装时，搜索、排行、收藏与 README 摘要仍可正常使用。
 
-从下一程序版本开始，模型改为独立的 GitHub Pre-release。请从 [LLM 模型库](docs/models/README.md) 下载，程序升级时无需重新下载模型。
+模型已作为独立的 GitHub Pre-release 发布。请从 [LLM 模型库](docs/models/README.md) 下载，程序升级时可继续使用已导入的模型。
 
 <details>
 <summary><strong>模型要求与提示词机制</strong></summary>
@@ -204,6 +228,8 @@ Token 只通过 GitHub API 使用，并使用 Windows DPAPI 加密保存在当�
 模型下载入口见 [LLM 模型库](docs/models/README.md)，完整打包与校验规则见 [docs/LLM_PACKAGE.md](docs/LLM_PACKAGE.md)。导入模型和提示词时，请打开顶部齿轮中的“导入 LLM”。
 
 </details>
+
+<a id="privacy"></a>
 
 ## 🛡️ 数据与隐私
 
@@ -241,6 +267,7 @@ GitHubReports/
 - 导入前自动备份，并校验格式、体积与路径安全。
 - 报告、收藏和 Star 快照不会上传到第三方分析或推理服务。
 
+<a id="all-releases"></a>
 <a id="releases"></a>
 
 ## 📦 所有版本
@@ -443,6 +470,8 @@ GitHubReports/
 </details>
 <!-- release-catalog:end -->
 
+<a id="requirements"></a>
+
 ## 🖥️ 系统要求
 
 - Windows 10 或 Windows 11，64 位
@@ -451,6 +480,8 @@ GitHubReports/
 - 搜索、README 读取与当前榜单需要联网
 - 收藏浏览和已下载的榜单缓存可离线使用
 - 笔记编辑、图片管理、加密笔记和已保存笔记浏览可离线使用
+
+<a id="limitations"></a>
 
 ## ⚠️ 已知限制
 
@@ -462,6 +493,8 @@ GitHubReports/
 - 加密笔记会加密正文和图片内容；标题、目录名和文件数量仍可能从本地路径看出。忘记密码后无法恢复正文。
 - 从 0.3.x 升级时旧笔记会自动迁移；旧加密笔记需要先解锁并保存，才能把占位目录改成真实笔记名称。
 - 本项目采用 PolyForm Noncommercial 1.0.0，仅允许非商业用途；它不是 OSI 开源许可证。商业用途需要单独授权。
+
+<a id="build"></a>
 
 ## 🔧 从源码构建
 
@@ -484,6 +517,8 @@ dotnet run --project .\GitHubTopicReports.csproj
 
 </details>
 
+<a id="contributing"></a>
+
 ## 🤝 参与贡献
 
 欢迎提交 Issue 和 Pull Request。提交前请确认：
@@ -492,8 +527,11 @@ dotnet run --project .\GitHubTopicReports.csproj
 - 已完成 Release 构建。
 - 修改配置格式时同步升级 `formatVersion`。
 
+<a id="changelog"></a>
+
 ## 📝 更新记录
 
+- [0.4.2：Token 失效后自动恢复公开仓库搜索](docs/releases/v0.4.2.zh-CN.md)
 - [0.4.1：自定义全局呼出快捷键、保存表格列宽与启动修复](docs/releases/v0.4.1.zh-CN.md)
 - [0.4.0：目录化本地笔记、丰富编辑、加密图片与安全写入](docs/releases/v0.4.0.zh-CN.md)
 - [0.3.1：收藏目录拖动排序与重启布局恢复](docs/releases/v0.3.1.zh-CN.md)
@@ -509,6 +547,8 @@ dotnet run --project .\GitHubTopicReports.csproj
 - [0.1.0：首个公开版本](docs/releases/v0.1.0.md)
 - 完整历史见 [CHANGELOG.md](CHANGELOG.md)
 
+<a id="credits"></a>
+
 ## 🙏 致谢
 
 - [GitHub REST API](https://docs.github.com/rest)
@@ -517,6 +557,20 @@ dotnet run --project .\GitHubTopicReports.csproj
 - [LLamaSharp](https://github.com/SciSharp/LLamaSharp) 与 [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - Qwen2.5 模型（Apache-2.0）
 
+<a id="license"></a>
+
 ## 📄 License
 
 本项目采用 PolyForm Noncommercial 1.0.0，仅允许非商业用途；它不是 OSI 开源许可证。商业用途需要单独授权。完整条款见 [LICENSE](LICENSE)。
+
+<a id="star-history"></a>
+
+## 📈 Star History
+
+<a href="https://www.star-history.com/#huaaorain/local-github-library">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date">
+    <img alt="Local GitHub Library Star History Chart" src="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date">
+  </picture>
+</a>

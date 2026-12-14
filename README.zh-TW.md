@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-ff7a45?style=flat-square" alt="版本 0.4.1">
+  <img src="https://img.shields.io/badge/version-0.4.2-ff7a45?style=flat-square" alt="版本 0.4.2">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-111816?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
   <img src="https://img.shields.io/badge/runtime-.NET%2010-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/data-local--first-c5f36b?style=flat-square" alt="本機優先">
@@ -45,6 +45,8 @@
 > **適合**需要跨主題探索專案、追蹤 Star 變化，並長期整理倉庫的人。
 > **不取代** Git 用戶端、程式碼編輯器或 GitHub 網站本身。
 
+<a id="problems"></a>
+
 ## 💡 解決的問題
 
 GitHub 適合找到一個倉庫，卻不擅長回答跨主題、跨時間的問題：
@@ -55,6 +57,12 @@ GitHub 適合找到一個倉庫，卻不擅長回答跨主題、跨時間的問�
 - 如何把搜尋結果、收藏和 Star 快照長期保存在自己的電腦上？
 
 **Local GitHub Library** 把這些任務放進一個不需要資料庫、不需要強制雲端帳戶的 Windows 桌面工具。GitHub 登入是選用功能；業務資料繼續使用 TXT、JSON、JSONL 和 ZIP 等一般檔案，便於查看、備份和移轉。
+
+## ✅ 已驗證的優點
+
+- ✅ GitHub Token 失效後會自動切換為匿名請求，仍可繼續搜尋公開倉庫。
+- ✅ 搜尋記錄、收藏、Star 快照、報告和筆記保存在本機檔案中。
+- ✅ 未登入 GitHub 或未安裝本機 LLM 時，核心搜尋、收藏和榜單仍可使用。
 
 <a id="features"></a>
 
@@ -77,7 +85,7 @@ GitHub 適合找到一個倉庫，卻不擅長回答跨主題、跨時間的問�
       <td>優先透過 GitHub Topics 找出領域，再用名稱與描述補充候選並過濾無關匹配；精確結果不足時可修正 1–2 個字元的英文拼寫錯誤。點擊「倉庫」依匹配度排序，點擊「Star」嚴格依數值排序，並可產生 TXT 報告。</td>
     </tr>
     <tr>
-      <td><strong>GitHub&#8239;登入</strong></td>
+      <td><strong>*GitHub&#8239;登入</strong></td>
       <td>使用 Fine-grained Personal Access Token 驗證 GitHub 帳號；登入後可搜尋有權限存取的私有倉庫，並顯示帳號狀態和登出入口。Token 使用 Windows DPAPI 加密，不會進入報告或設定匯出包。</td>
     </tr>
     <tr>
@@ -97,8 +105,12 @@ GitHub 適合找到一個倉庫，卻不擅長回答跨主題、跨時間的問�
       <td>使用目錄樹整理筆記，在 Markdown 正文中插入圖片、加粗文字和設定顏色；支援 Ctrl+S、定時自動儲存、圖片複製、縮放、右鍵操作和拖動排序。每則筆記儲存為同名 Markdown 檔案與獨立 images 目錄；加密筆記的正文和圖片都以密文保存，必須輸入密碼才能查看。</td>
     </tr>
     <tr>
-      <td><strong>專&#8239;案&#8239;理&#8239;解</strong></td>
-      <td>從 README 擷取專案概述；可選本機 LLM 產生中文摘要與翻譯，不需要雲端推理服務。</td>
+      <td><strong>專&#8239;案&#8239;概&#8239;述</strong></td>
+      <td>從 README 擷取專案概述，在倉庫詳情中了解專案功能。</td>
+    </tr>
+    <tr>
+      <td><strong>*本機 LLM</strong></td>
+      <td>匯入選用模型後，在本機產生中文摘要與翻譯。</td>
     </tr>
     <tr>
       <td><strong>資&#8239;料&#8239;移&#8239;轉</strong></td>
@@ -113,6 +125,8 @@ GitHub 適合找到一個倉庫，卻不擅長回答跨主題、跨時間的問�
 
 <sub>\* 選用功能，未登入 GitHub 或未安裝本機 LLM 不影響核心搜尋、收藏、榜單和報告。</sub>
 
+<a id="workflow"></a>
+
 ## 🧩 功能流程
 
 ![Local GitHub Library 功能流程示意](docs/assets/workflow.svg)
@@ -121,6 +135,7 @@ _上圖是依據目前原始碼與公開功能說明繪製的流程示意，不�
 
 從 GitHub API 與公開日榜取得資料，在工作台中形成搜尋、趨勢、收藏和摘要，再把研究記錄整理為依目錄層級保存的本機 Markdown 筆記。網路資料用於發現，本機筆記、快照與報告負責持續追蹤。
 
+<a id="preview"></a>
 <a id="screenshots"></a>
 
 ## 🖼️ 介面預覽
@@ -141,8 +156,9 @@ _截圖使用非敏感示範資料。筆記頁展示目錄樹、富文字工具�
 
 | 發佈包 | 大小 | 適用情境 |
 | --- | ---: | --- |
-| [標準版 Windows x64](https://github.com/huaaorain/local-github-library/releases/download/v0.4.1/LocalGithubLibrary-0.4.1-win-x64.zip) | 約 84 MB | 本機筆記、目錄排序、GitHub 登入與本機報告 |
-| [LLM 模型（選用）](docs/models/README.md) | 約 1.04 GB | 獨立下載，升級程式時無需重複下載 |
+| [LocalGithubLibrary-0.4.2-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/LocalGithubLibrary-0.4.2-win-x64.zip) | 約 84 MB | 首次安裝或完整更新；包含程式、執行環境和授權條款，需完整解壓縮 |
+| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/GitHubTopicReports.exe) | 約 82 MB | 已有同層 `runtimes` 目錄時，只替換主程式 |
+| [Qwen2.5-1.5B-Instruct-Q4_K_M.ghllm（選用）](docs/models/README.md) | 1.04 GB | 選用的本機翻譯與摘要功能；獨立下載，程式升級時無需重下 |
 
 ### 2. 解壓縮並執行
 
@@ -151,9 +167,15 @@ _截圖使用非敏感示範資料。筆記頁展示目錄樹、富文字工具�
 > [!IMPORTANT]
 > 請保留 EXE 同層的 `runtimes` 目錄。不要只移動或複製 EXE 檔案。
 
+### 3. 查找第一個專案
+
+進入「查找」頁，在「搜索主题」輸入 `unity`，選擇傳回數量並點擊「开始查找」。查詢完成後，結果表會顯示倉庫名稱和 Star 數量，點擊一列即可查看倉庫詳情。
+
+左側「查询记录」會保留這次查詢，TXT 報告儲存在程式旁的 `GitHubReports/Reports/`。
+
 <a id="github-login"></a>
 
-### 3. \* 登入 GitHub 並搜尋私有倉庫
+## 🔑 \* 登入 GitHub 並搜尋私有倉庫
 
 匿名 GitHub API 仍可搜尋公開倉庫。需要提高請求額度或搜尋私有倉庫時，開啟右上角齒輪 `⚙`，進入 **GitHub 帳號 → 登入**，貼上 Personal Access Token 後點擊「驗證並登入」。
 
@@ -176,11 +198,13 @@ _截圖使用非敏感示範資料。筆記頁展示目錄樹、富文字工具�
 
 Token 只透過 GitHub API 使用，並使用 Windows DPAPI 依目前 Windows 使用者加密保存。請勿把 Token 寫入報告、Issue 或截圖。
 
+<a id="local-llm"></a>
+
 ## 🧠 \* 本機 LLM
 
 `v0.2.0` 加入可選 `.ghllm` 擴充包。安裝後，倉庫詳情可以串流產生中文翻譯和摘要；未安裝時，搜尋、排行、收藏與 README 摘要仍可正常使用。
 
-從下一個程式版本開始，模型改為獨立的 GitHub Pre-release。請從 [LLM 模型庫](docs/models/README.md) 下載，程式升級時無需重新下載模型。
+模型已作為獨立的 GitHub Pre-release 發佈。請從 [LLM 模型庫](docs/models/README.md) 下載，程式升級時可繼續使用已匯入的模型。
 
 <details>
 <summary><strong>模型需求與提示詞機制</strong></summary>
@@ -204,6 +228,8 @@ Token 只透過 GitHub API 使用，並使用 Windows DPAPI 依目前 Windows �
 模型下載入口見 [LLM 模型庫](docs/models/README.md)，完整打包與驗證規則見 [docs/LLM_PACKAGE.md](docs/LLM_PACKAGE.md)。匯入模型和提示詞時，請開啟頂部齒輪中的「匯入 LLM」。
 
 </details>
+
+<a id="privacy"></a>
 
 ## 🛡️ 資料與隱私
 
@@ -241,6 +267,7 @@ GitHubReports/
 - 匯入前自動備份，並驗證格式、大小與路徑安全。
 - 報告、收藏和 Star 快照不會上傳到第三方分析或推理服務。
 
+<a id="all-releases"></a>
 <a id="releases"></a>
 
 ## 📦 所有版本
@@ -443,6 +470,8 @@ GitHubReports/
 </details>
 <!-- release-catalog:end -->
 
+<a id="requirements"></a>
+
 ## 🖥️ 系統需求
 
 - Windows 10 或 Windows 11，64 位元
@@ -451,6 +480,8 @@ GitHubReports/
 - 搜尋、README 讀取與目前榜單需要網路
 - 收藏瀏覽和已下載的榜單快取可離線使用
 - 筆記編輯、圖片管理、加密筆記和已保存筆記瀏覽可離線使用
+
+<a id="limitations"></a>
 
 ## ⚠️ 已知限制
 
@@ -462,6 +493,8 @@ GitHubReports/
 - 加密筆記會加密正文和圖片內容；標題、目錄名稱和檔案數量仍可能從本機路徑看出。忘記密碼後無法恢復正文。
 - 從 0.3.x 升級時舊筆記會自動遷移；舊加密筆記需要先解鎖並保存，才能把佔位目錄改成真實筆記名稱。
 - 本專案採用 PolyForm Noncommercial 1.0.0，僅允許非商業用途；它不是 OSI 開源授權。商業用途需要另行取得授權。
+
+<a id="build"></a>
 
 ## 🔧 從原始碼建置
 
@@ -484,6 +517,8 @@ dotnet run --project .\GitHubTopicReports.csproj
 
 </details>
 
+<a id="contributing"></a>
+
 ## 🤝 參與貢獻
 
 歡迎提交 Issue 和 Pull Request。提交前請確認：
@@ -492,8 +527,11 @@ dotnet run --project .\GitHubTopicReports.csproj
 - 已完成 Release 建置。
 - 修改設定格式時同步提升 `formatVersion`。
 
+<a id="changelog"></a>
+
 ## 📝 更新記錄
 
+- [0.4.2：Token 失效後自動恢復公開倉庫搜尋](docs/releases/v0.4.2.zh-TW.md)
 - [0.4.1：自訂全域呼出快速鍵、保存表格欄寬與啟動隔離](docs/releases/v0.4.1.zh-TW.md)
 - [0.4.0：目錄化本機筆記、豐富編輯、加密圖片與安全寫入](docs/releases/v0.4.0.zh-TW.md)
 - [0.3.1：收藏目錄拖動排序與重新啟動版面還原](docs/releases/v0.3.1.zh-TW.md)
@@ -509,6 +547,8 @@ dotnet run --project .\GitHubTopicReports.csproj
 - [0.1.0：首個公開版本](docs/releases/v0.1.0.md)
 - 完整歷史見 [CHANGELOG.md](CHANGELOG.md)
 
+<a id="credits"></a>
+
 ## 🙏 致謝
 
 - [GitHub REST API](https://docs.github.com/rest)
@@ -517,6 +557,20 @@ dotnet run --project .\GitHubTopicReports.csproj
 - [LLamaSharp](https://github.com/SciSharp/LLamaSharp) 與 [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - Qwen2.5 模型（Apache-2.0）
 
+<a id="license"></a>
+
 ## 📄 License
 
 本專案採用 PolyForm Noncommercial 1.0.0，僅允許非商業用途；它不是 OSI 開源授權。商業用途需要另行取得授權。完整條款見 [LICENSE](LICENSE)。
+
+<a id="star-history"></a>
+
+## 📈 Star 歷史
+
+<a href="https://www.star-history.com/#huaaorain/local-github-library">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date">
+    <img alt="Local GitHub Library Star 歷史圖表" src="https://api.star-history.com/chart?repos=huaaorain/local-github-library&type=Date">
+  </picture>
+</a>
