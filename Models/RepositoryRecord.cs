@@ -82,8 +82,12 @@ public sealed class RepositoryRecord
     public DateTimeOffset? PushedAt { get; init; }
     public string License { get; init; } = "";
     public bool IsPrivate { get; init; }
+    public bool IsArchived { get; init; }
     public int? WeeklyGrowth { get; set; }
 
+    public string FullNameDisplay => IsArchived
+        ? $"{FullName}  [已归档]"
+        : FullName;
     public string StarsDisplay => Stars.ToString("N0");
     public string GrowthDisplay => WeeklyGrowth is null
         ? "无基线"
@@ -108,6 +112,7 @@ public sealed class RepositoryRecord
         PushedAt = PushedAt,
         License = License,
         IsPrivate = IsPrivate,
+        IsArchived = IsArchived,
         WeeklyGrowth = WeeklyGrowth
     };
 }

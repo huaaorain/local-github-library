@@ -133,6 +133,7 @@ public partial class MainWindow : Window
     private NoteDropTargetAdorner? _noteTreeDropHighlight;
     private AdornerLayer? _noteTreeDropHighlightLayer;
     private bool _suppressNoteEditorEvents;
+    private DispatcherOperation? _noteBoldStateUpdate;
     private bool _noteDirty;
     private int _noteEditVersion;
     private double _noteZoom = 1.0;
@@ -1962,7 +1963,6 @@ public partial class MainWindow : Window
         DeleteNoteButton.IsEnabled = false;
         NoteEncryptionStateText.Text = "选择或新建一篇笔记。";
         NoteSaveStateText.Text = "";
-        NoteCharacterCountText.Text = "0 字符";
     }
 
     private async Task SaveCurrentNoteWithFeedbackAsync()
@@ -2301,18 +2301,11 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (NoteCharacterCountText is null || NoteBodyEditor is null)
-        {
-            return;
-        }
-
         if (ReferenceEquals(sender, NoteBodyEditor))
         {
             _selectedNoteImage = null;
         }
 
-        NoteCharacterCountText.Text =
-            $"{GetNoteBodyPlainText().Length:N0} 字符";
         if (_currentNote is null ||
             (_currentNote.IsEncrypted && _currentNoteKey is null))
         {
@@ -2324,9 +2317,13 @@ public partial class MainWindow : Window
 
     private void MarkCurrentNoteDirty()
     {
+        var wasDirty = _noteDirty;
         _noteDirty = true;
         _noteEditVersion++;
-        NoteSaveStateText.Text = "有未保存修改 · Ctrl+S 保存 · 3 分钟内自动保存";
+        if (!wasDirty)
+        {
+            NoteSaveStateText.Text = "有未保存修改 · Ctrl+S 保存 · 3 分钟内自动保存";
+        }
         if (!_noteAutoSaveTimer.IsEnabled)
         {
             _noteAutoSaveTimer.Start();
@@ -2426,6 +2423,23 @@ public partial class MainWindow : Window
                 await PasteImageAsync(image);
             }
         }
+    }
+
+    private void NoteBodyEditor_PreviewTextInput(
+        object sender,
+        TextCompositionEventArgs e)
+    {
+        if (e.Text.Length == 0 ||
+            !e.Text.All(char.IsDigit) ||
+            !string.IsNullOrEmpty(e.TextComposition.CompositionText))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var selection = NoteBodyEditor.Selection;
+        selection.Text = e.Text;
+        NoteBodyEditor.CaretPosition = selection.End;
     }
 
     private async void NoteBodyTextBox_CommandExecuted(
@@ -2649,14 +2663,7 @@ public partial class MainWindow : Window
             container.ElementEnd.GetInsertionPosition(LogicalDirection.Forward)
             ?? container.ElementEnd;
         NoteBodyEditor.Focus();
-        _noteDirty = true;
-        _noteEditVersion++;
-        NoteCharacterCountText.Text = $"{GetNoteBodyPlainText().Length:N0} 字符";
-        NoteSaveStateText.Text = "有未保存修改 · 3 分钟内自动保存";
-        if (!_noteAutoSaveTimer.IsEnabled)
-        {
-            _noteAutoSaveTimer.Start();
-        }
+        MarkCurrentNoteDirty();
     }
 
     private InlineUIContainer CreateInlineImageContainer(
@@ -2746,12 +2753,6 @@ public partial class MainWindow : Window
             }
         }
     }
-
-    private string GetNoteBodyPlainText() =>
-        new TextRange(
-                NoteBodyEditor.Document.ContentStart,
-                NoteBodyEditor.Document.ContentEnd)
-            .Text;
 
     private string SerializeNoteBody()
     {
@@ -2889,14 +2890,19 @@ public partial class MainWindow : Window
                 return false;
             }
 
-            var paragraph = new Paragraph { Margin = new Thickness(0) };
+            var paragraphs = new List<Paragraph>
+            {
+                CreateNoteParagraph()
+            };
             foreach (var inline in data.Inlines)
             {
                 if (inline.Kind == "line")
                 {
-                    paragraph.Inlines.Add(new LineBreak());
+                    paragraphs.Add(CreateNoteParagraph());
                     continue;
                 }
+
+                var paragraph = paragraphs[^1];
 
                 if (inline.Kind == "image" &&
                     !string.IsNullOrWhiteSpace(inline.ImageReference))
@@ -2922,8 +2928,11 @@ public partial class MainWindow : Window
             }
 
             NoteBodyEditor.Document.Blocks.Clear();
-            NoteBodyEditor.Document.Blocks.Add(paragraph);
-            NoteBodyEditor.CaretPosition = paragraph.ContentEnd;
+            foreach (var paragraph in paragraphs)
+            {
+                NoteBodyEditor.Document.Blocks.Add(paragraph);
+            }
+            NoteBodyEditor.CaretPosition = paragraphs[^1].ContentEnd;
             return true;
         }
         catch (Exception exception)
@@ -3032,58 +3041,51 @@ public partial class MainWindow : Window
 
     private void LoadNoteBodyMarkdown(string markdown)
     {
-        var paragraph = new Paragraph { Margin = new Thickness(0) };
-        var cursor = 0;
-        foreach (Match match in NoteImageRegex.Matches(markdown))
-        {
-            if (match.Index > cursor)
-            {
-                AppendTextWithLineBreaks(
-                    paragraph,
-                    markdown[cursor..match.Index]);
-            }
-
-            var source = LoadNoteImage(match.Groups["url"].Value);
-            if (source is null)
-            {
-                AppendTextWithLineBreaks(paragraph, match.Value);
-            }
-            else
-            {
-                paragraph.Inlines.Add(CreateInlineImageContainer(match.Value, source));
-            }
-            cursor = match.Index + match.Length;
-        }
-
-        if (cursor < markdown.Length)
-        {
-            AppendTextWithLineBreaks(paragraph, markdown[cursor..]);
-        }
-
-        NoteBodyEditor.Document.Blocks.Clear();
-        NoteBodyEditor.Document.Blocks.Add(paragraph);
-        NoteBodyEditor.CaretPosition = paragraph.ContentEnd;
-    }
-
-    private static void AppendTextWithLineBreaks(Paragraph paragraph, string text)
-    {
-        var lines = text
+        var paragraphs = new List<Paragraph>();
+        var lines = markdown
             .Replace("\r\n", "\n")
             .Replace('\r', '\n')
             .Split('\n');
-        for (var index = 0; index < lines.Length; index++)
+        foreach (var line in lines)
         {
-            if (index > 0)
+            var paragraph = CreateNoteParagraph();
+            var cursor = 0;
+            foreach (Match match in NoteImageRegex.Matches(line))
             {
-                paragraph.Inlines.Add(new LineBreak());
+                if (match.Index > cursor)
+                {
+                    paragraph.Inlines.Add(new Run(line[cursor..match.Index]));
+                }
+
+                var source = LoadNoteImage(match.Groups["url"].Value);
+                if (source is null)
+                {
+                    paragraph.Inlines.Add(new Run(match.Value));
+                }
+                else
+                {
+                    paragraph.Inlines.Add(CreateInlineImageContainer(match.Value, source));
+                }
+                cursor = match.Index + match.Length;
             }
 
-            if (lines[index].Length > 0)
+            if (cursor < line.Length)
             {
-                paragraph.Inlines.Add(new Run(lines[index]));
+                paragraph.Inlines.Add(new Run(line[cursor..]));
             }
+            paragraphs.Add(paragraph);
         }
+
+        NoteBodyEditor.Document.Blocks.Clear();
+        foreach (var paragraph in paragraphs)
+        {
+            NoteBodyEditor.Document.Blocks.Add(paragraph);
+        }
+        NoteBodyEditor.CaretPosition = paragraphs[^1].ContentEnd;
     }
+
+    private static Paragraph CreateNoteParagraph() =>
+        new() { Margin = new Thickness(0) };
 
     private void CopyNoteImageToClipboard(BitmapSource image)
     {
@@ -3119,11 +3121,23 @@ public partial class MainWindow : Window
 
     private void NoteBodyEditor_SelectionChanged(object sender, RoutedEventArgs e)
     {
-        if (NoteBodyEditor.Selection.Text.Length > 1)
+        if (!NoteBodyEditor.Selection.IsEmpty)
         {
             _selectedNoteImage = null;
         }
-        UpdateNoteBoldButtonState();
+
+        if (_noteBoldStateUpdate is { Status: DispatcherOperationStatus.Pending })
+        {
+            return;
+        }
+
+        _noteBoldStateUpdate = Dispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            new Action(() =>
+            {
+                _noteBoldStateUpdate = null;
+                UpdateNoteBoldButtonState();
+            }));
     }
 
     private void ApplyNoteZoom()
@@ -3338,7 +3352,6 @@ public partial class MainWindow : Window
                 LoadNoteBodyMarkdown(content);
             }
             NormalizeNoteBodyFontFamily();
-            NoteCharacterCountText.Text = $"{content.Length:N0} 字符";
             ApplyNoteZoom();
             UpdateNoteBoldButtonState();
         }

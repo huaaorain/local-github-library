@@ -396,7 +396,7 @@ public sealed class GitHubSearchService : IDisposable
         CancellationToken cancellationToken)
     {
         var query =
-            $"{keyword.Trim()} in:name,description archived:false fork:false";
+            $"{keyword.Trim()} in:name,description fork:false";
         return await ExecuteSearchAsync(
             query,
             maxResults,
@@ -416,7 +416,7 @@ public sealed class GitHubSearchService : IDisposable
         }
 
         return await ExecuteSearchAsync(
-            $"topic:{safeTopic} archived:false fork:false",
+            $"topic:{safeTopic} fork:false",
             maxResults,
             cancellationToken,
             sortByStars: true);
@@ -534,8 +534,7 @@ public sealed class GitHubSearchService : IDisposable
                     break;
                 }
 
-                repositories.AddRange(
-                    items.Where(item => !item.Archived).Select(MapRepository));
+                repositories.AddRange(items.Select(MapRepository));
                 if (items.Count < 100)
                 {
                     break;
@@ -731,7 +730,8 @@ public sealed class GitHubSearchService : IDisposable
             License = item.License?.SpdxId is { Length: > 0 } license
                 ? license
                 : "未知",
-            IsPrivate = item.Private
+            IsPrivate = item.Private,
+            IsArchived = item.Archived
         };
     }
 

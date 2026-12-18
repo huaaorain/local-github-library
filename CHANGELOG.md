@@ -2,6 +2,21 @@
 
 All notable changes to Local Github Library will be documented in this file.
 
+## [0.4.3] - 2026-12-18
+
+### Added
+
+- Include archived repositories in keyword and topic searches, and mark archived
+  repositories in result lists.
+
+### Changed
+
+- Improve digit entry in the note editor when no IME composition is active.
+- Remove live character counting and reduce repeated note-editor UI updates
+  while typing.
+- Preserve Markdown line breaks as separate paragraphs when loading notes.
+- Disable automatic text matching in editable result-count selectors.
+
 ## [0.4.2] - 2026-12-14
 
 ### Fixed

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.2-ff7a45?style=flat-square" alt="Version 0.4.2">
+  <img src="https://img.shields.io/badge/version-0.4.3-ff7a45?style=flat-square" alt="Version 0.4.3">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-111816?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
   <img src="https://img.shields.io/badge/runtime-.NET%2010-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/data-local--first-c5f36b?style=flat-square" alt="Local-first">
@@ -156,8 +156,8 @@ _截图使用非敏感演示数据。笔记页展示目录树、富文本工具�
 
 | 发布包 | 大小 | 适用场景 |
 | --- | ---: | --- |
-| [LocalGithubLibrary-0.4.2-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/LocalGithubLibrary-0.4.2-win-x64.zip) | 约 84 MB | 首次安装或完整更新；包含程序、运行库和许可证，需完整解压 |
-| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/GitHubTopicReports.exe) | 约 82 MB | 已有同级 `runtimes` 目录时，只替换主程序 |
+| [LocalGithubLibrary-0.4.3-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/LocalGithubLibrary-0.4.3-win-x64.zip) | 约 83.3 MB | 首次安装或完整更新；包含程序、运行库和许可证，需完整解压 |
+| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/GitHubTopicReports.exe) | 约 81.3 MB | 已有同级 `runtimes` 目录时，只替换主程序 |
 | [Qwen2.5-1.5B-Instruct-Q4_K_M.ghllm（可选）](docs/models/README.md) | 1.04 GB | 可选本地翻译与总结；单独下载，程序升级时无需重下 |
 
 ### 2. 解压并运行
@@ -545,6 +545,7 @@ dotnet run --project .\GitHubTopicReports.csproj
 
 ## 📝 更新记录
 
+- [0.4.3：笔记输入体验与归档仓库搜索改进](docs/releases/v0.4.3.zh-CN.md)
 - [0.4.2：Token 失效后自动恢复公开仓库搜索](docs/releases/v0.4.2.zh-CN.md)
 - [0.4.1：自定义全局呼出快捷键、保存表格列宽与启动修复](docs/releases/v0.4.1.zh-CN.md)
 - [0.4.0：目录化本地笔记、丰富编辑、加密图片与安全写入](docs/releases/v0.4.0.zh-CN.md)

@@ -136,6 +136,7 @@
                                       VerticalContentAlignment="Center"
                                       Padding="8,0"
                                       IsEditable="True"
+                                      IsTextSearchEnabled="False"
                                       ToolTip="可选择 10、20、50、100，也可以直接输入 1-1000" />
                             <Button x:Name="StandaloneSearchButton"
                                     Grid.Column="4"
@@ -355,7 +356,7 @@
                                                         ElementStyle="{StaticResource GridNumericTextStyle}"
                                                         Width="42" />
                                     <DataGridTextColumn Header="仓库"
-                                                        Binding="{Binding FullName}"
+                                                        Binding="{Binding FullNameDisplay}"
                                                         SortMemberPath="FullName"
                                                         ElementStyle="{StaticResource GridTextEllipsisStyle}"
                                                         MinWidth="140"
@@ -747,6 +748,7 @@
                                                   VerticalContentAlignment="Center"
                                                   Padding="8,0"
                                                   IsEditable="True"
+                                                  IsTextSearchEnabled="False"
                                                   ToolTip="可选择 10、20、50、100，也可以直接输入 1-1000" />
                                     </StackPanel>
                                     <TextBlock x:Name="LastGeneratedText"
@@ -778,7 +780,7 @@
                                                                 ElementStyle="{StaticResource GridNumericTextStyle}"
                                                                 Width="42" />
                                             <DataGridTextColumn Header="仓库"
-                                                                Binding="{Binding FullName}"
+                                                                Binding="{Binding FullNameDisplay}"
                                                                 SortMemberPath="FullName"
                                                                 ElementStyle="{StaticResource GridTextEllipsisStyle}"
                                                                 MinWidth="140"
@@ -1017,6 +1019,7 @@
                                       VerticalContentAlignment="Center"
                                       Padding="8,0"
                                       IsEditable="True"
+                                      IsTextSearchEnabled="False"
                                       SelectionChanged="GlobalRankingInput_Changed"
                                       LostKeyboardFocus="GlobalCountComboBox_LostKeyboardFocus"
                                       PreviewKeyDown="GlobalCountComboBox_PreviewKeyDown"
@@ -1607,6 +1610,7 @@
                                              FontSize="14"
                                              IsEnabled="False"
                                              DataObject.Pasting="NoteBodyTextBox_Pasting"
+                                             PreviewTextInput="NoteBodyEditor_PreviewTextInput"
                                              PreviewKeyDown="NoteBodyTextBox_PreviewKeyDown"
                                              PreviewMouseWheel="NoteBodyEditor_PreviewMouseWheel"
                                              SelectionChanged="NoteBodyEditor_SelectionChanged"
@@ -1636,7 +1640,6 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="内容仅保存在本机 GitHubReports/Notes。"
                                                Style="{StaticResource QuietTextStyle}" />
@@ -1644,10 +1647,6 @@
                                                Grid.Column="1"
                                                Margin="0,0,14,0"
                                                Text="缩放 100%"
-                                               Style="{StaticResource QuietTextStyle}" />
-                                    <TextBlock x:Name="NoteCharacterCountText"
-                                               Grid.Column="2"
-                                               Text="0 字符"
                                                Style="{StaticResource QuietTextStyle}" />
                                 </Grid>
                             </Grid>

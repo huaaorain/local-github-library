@@ -197,9 +197,9 @@
   ],
   "artifacts": [
     {
-      "path": "release-build/LocalGithubLibrary-0.4.2-win-x64.zip",
+      "path": "release-build/LocalGithubLibrary-0.4.3-win-x64.zip",
       "role": "standard",
-      "description": "推荐的 Windows x64 标准发布包，包含 0.4.2 主程序、CPU 原生运行库和许可证。",
+      "description": "推荐的 Windows x64 标准发布包，包含 0.4.3 主程序、CPU 原生运行库和许可证。",
       "members": {
         "GitHubTopicReports.exe": {
           "zh-CN": "Local GitHub Library Windows 主程序。",
@@ -218,21 +218,21 @@
         }
       },
       "localized_descriptions": {
-        "zh-CN": "推荐的 Windows x64 标准发布包，包含 0.4.2 主程序、CPU 原生运行库和许可证。",
-        "zh-TW": "推薦的 Windows x64 標準發佈包，包含 0.4.2 主程式、CPU 原生執行階段和授權條款。",
-        "en": "Recommended Windows x64 package with the 0.4.2 application, CPU runtime, and license."
+        "zh-CN": "推荐的 Windows x64 标准发布包，包含 0.4.3 主程序、CPU 原生运行库和许可证。",
+        "zh-TW": "推薦的 Windows x64 標準發佈包，包含 0.4.3 主程式、CPU 原生執行階段和授權條款。",
+        "en": "Recommended Windows x64 package with the 0.4.3 application, CPU runtime, and license."
       },
       "required": true,
-      "download_name": "LocalGithubLibrary-0.4.2-win-x64.zip"
+      "download_name": "LocalGithubLibrary-0.4.3-win-x64.zip"
     },
     {
       "path": "release-build/GitHubTopicReports.exe",
       "role": "executable",
-      "description": "0.4.2 主程序 EXE，适合已有 runtimes 目录的用户升级。",
+      "description": "0.4.3 主程序 EXE，适合已有 runtimes 目录的用户升级。",
       "localized_descriptions": {
-        "zh-CN": "0.4.2 主程序 EXE，适合已有 runtimes 目录的用户升级。",
-        "zh-TW": "0.4.2 主程式 EXE，適合已有 runtimes 目錄的使用者升級。",
-        "en": "0.4.2 standalone executable for upgrades that already include the runtime directory."
+        "zh-CN": "0.4.3 主程序 EXE，适合已有 runtimes 目录的用户升级。",
+        "zh-TW": "0.4.3 主程式 EXE，適合已有 runtimes 目錄的使用者升級。",
+        "en": "0.4.3 standalone executable for upgrades that already include the runtime directory."
       },
       "required": true,
       "download_name": "GitHubTopicReports.exe"

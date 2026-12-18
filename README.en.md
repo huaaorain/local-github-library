@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.2-ff7a45?style=flat-square" alt="Version 0.4.2">
+  <img src="https://img.shields.io/badge/version-0.4.3-ff7a45?style=flat-square" alt="Version 0.4.3">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-111816?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
   <img src="https://img.shields.io/badge/runtime-.NET%2010-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/data-local--first-c5f36b?style=flat-square" alt="Local-first">
@@ -156,8 +156,8 @@ _Screenshots use non-sensitive demo data. The notes workspace shows the folder t
 
 | Package | Size | Best for |
 | --- | ---: | --- |
-| [LocalGithubLibrary-0.4.2-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/LocalGithubLibrary-0.4.2-win-x64.zip) | About 84 MB | First install or full update; includes the app, runtime libraries, and license. Extract the complete archive. |
-| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.2/GitHubTopicReports.exe) | About 82 MB | Replace only the app when the matching `runtimes` directory is already present. |
+| [LocalGithubLibrary-0.4.3-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/LocalGithubLibrary-0.4.3-win-x64.zip) | About 83.3 MB | First install or full update; includes the app, runtime libraries, and license. Extract the complete archive. |
+| [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/GitHubTopicReports.exe) | About 81.3 MB | Replace only the app when the matching `runtimes` directory is already present. |
 | [Qwen2.5-1.5B-Instruct-Q4_K_M.ghllm (optional)](docs/models/README.md) | 1.04 GB | Optional local translation and summaries; downloaded separately and reused across app upgrades. |
 
 ### 2. Extract and run
@@ -545,6 +545,7 @@ Issues and pull requests are welcome. Before submitting:
 
 ## 📝 Release history
 
+- [0.4.3 — note input and archived-repository search improvements](docs/releases/v0.4.3.en.md)
 - [0.4.2 — public repository search recovers after token expiry](docs/releases/v0.4.2.en.md)
 - [0.4.1: custom global restore hotkey, saved table widths, and startup isolation](docs/releases/v0.4.1.en.md)
 - [0.4.0: folder-based notes, rich editing, encrypted images, and safe writes](docs/releases/v0.4.0.en.md)
