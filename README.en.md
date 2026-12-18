@@ -273,10 +273,11 @@ GitHubReports/
 ## 📦 All releases
 
 <!-- release-catalog:start -->
-Latest: [Local GitHub Library v0.4.2](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.2)
+Latest: [Local GitHub Library v0.4.3](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.3)
 
 | Version | Published | Release notes |
 | --- | --- | --- |
+| `v0.4.3` | 2026-12-18 | [Open](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.3) |
 | `v0.4.2` | 2026-12-14 | [Open](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.2) |
 | `v0.4.1` | 2026-11-27 | [Open](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.1) |
 | `v0.4.0` | 2026-11-24 | [Open](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.0) |
@@ -295,6 +296,19 @@ Latest: [Local GitHub Library v0.4.2](https://github.com/huaaorain/local-github-
 
 <details>
 <summary><strong>All version downloads</strong></summary>
+
+### Local GitHub Library v0.4.3
+
+Release notes: [Open](https://github.com/huaaorain/local-github-library/releases/tag/v0.4.3)
+
+- [FILE_MANIFEST.md](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/FILE_MANIFEST.md) — 3.2 KB
+- [GitHubTopicReports.exe](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/GitHubTopicReports.exe) — 81.3 MB
+- [LICENSE](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/LICENSE) — 4.5 KB
+- [LocalGithubLibrary-0.4.3-win-x64.zip](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/LocalGithubLibrary-0.4.3-win-x64.zip) — 83.3 MB
+- [release-manifest.json](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/release-manifest.json) — 12.9 KB
+- [SHA256SUMS.txt](https://github.com/huaaorain/local-github-library/releases/download/v0.4.3/SHA256SUMS.txt) — 266 B
+- [Source code (zip)](https://github.com/huaaorain/local-github-library/archive/refs/tags/v0.4.3.zip)
+- [Source code (tar.gz)](https://github.com/huaaorain/local-github-library/archive/refs/tags/v0.4.3.tar.gz)
 
 ### Local GitHub Library v0.4.2
 
